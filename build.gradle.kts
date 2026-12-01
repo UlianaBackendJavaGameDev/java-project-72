@@ -1,26 +1,23 @@
-plugins{
+plugins {
     application
+    id("com.gradleup.shadow") version "8.3.0" // Плагин для сборки Fat Jar
 }
-group = "hexlet-code"
+
+group = "hexlet.code"
 version = "1.0-SNAPSHOT"
 
-repositories{
+repositories {
     mavenCentral()
 }
 
 dependencies {
-    // Javalin - наш веб-фреймворк
-    implementation("io.javalin:javalin:6.1.3")
+    implementation("io.javalin:javalin:7.0.0") // Javalin 7
+    implementation("org.slf4j:slf4j-simple:2.0.16") // Логер
 
-    // Логирование (Javalin требует SLF4J)
-    implementation("org.slf4j:slf4j-simple:2.0.12")
-
-    // Для тестов
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
 }
 
 application {
-    // Главный класс, который запускает сервер
     mainClass.set("hexlet.code.App")
 }
 
