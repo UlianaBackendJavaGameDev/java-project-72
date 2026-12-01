@@ -1,2 +1,2 @@
-rootProject.name = "page-analyzer"
-include "app"
+rootProject.name = "java-project-72"
+include = "app"
