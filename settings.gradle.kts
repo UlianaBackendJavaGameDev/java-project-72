@@ -1,2 +1,2 @@
 rootProject.name = "java-project-72"
-include = "app"
+include("app")
