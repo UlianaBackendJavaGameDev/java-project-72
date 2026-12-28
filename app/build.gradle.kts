@@ -17,6 +17,8 @@ dependencies {
     // Базы данных
     implementation("com.zaxxer:HikariCP:5.1.0")
     implementation("com.h2database:h2:2.2.224")
+    implementation("gg.jte:jte:3.2.5")
+    implementation("io.javalin:javalin-rendering-jte:7.3.0")
     implementation("org.postgresql:postgresql:42.7.3")
     implementation("com.fasterxml.jackson.core:jackson-databind:2.20.1")
 
