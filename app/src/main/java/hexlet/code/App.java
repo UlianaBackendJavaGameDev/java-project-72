@@ -8,10 +8,14 @@ import io.javalin.Javalin;
 import io.javalin.http.staticfiles.Location;
 import io.javalin.rendering.template.JavalinJte;
 
+import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
 
+import java.lang.IllegalArgumentException;
+
 import javax.sql.DataSource;
+import java.net.URL;
 import java.sql.Timestamp;
 import java.util.HashMap;
 import java.util.List;
@@ -36,25 +40,79 @@ public class App {
 
             config.routes.get("/urls", ctx -> {
                 List<Url> urls = urlRepository.findAll();
-                ctx.json(urls);
+                Map<String, Object> model = new HashMap<>();
+                model.put("title", "Список URL");
+                model.put("urls", urls);
+                ctx.render("urls.jte", model);
+            });
+
+
+            config.routes.get("/urls/{id}", ctx -> {
+                Long id =  ctx.pathParamAsClass("id", Long.class).get();
+                Url url = urlRepository.findById(id);
+                if(url == null){
+                    ctx.status(404);
+                    return;
+                }
+                Map<String, Object> model = new HashMap<>();
+                model.put("title", "Список URL");
+                model.put("url", url);
+                ctx.render("url.jte", model);
+
+
+
+
             });
             config.routes.post("/urls", ctx -> {
                 String name = ctx.formParam("url");
                 try{
                     URI uri = new URI(name);
-                    if (uri.getScheme() != null
+
+
+                    boolean isValid = uri.getScheme() != null
                             && (uri.getScheme().equals("http") || uri.getScheme().equals("https"))
-                            && uri.getHost() != null) {
-                        Url url = new Url(name, new Timestamp(System.currentTimeMillis()));
-                        urlRepository.save(url);
-                        ctx.redirect("/urls");
-                    } else {
-                        ctx.sessionAttribute("flash", "Некорректный URL");
-                        ctx.redirect("/");
+                            && uri.getHost() != null;
+
+                    if(!isValid){
+                        Map<String, Object> model = new HashMap<>();
+                        model.put("title", "Анализатор страниц");
+                        model.put("flash", "Некорректный URL");
+                        ctx.status(422).render("index.jte", model);
+                        return;
                     }
-                }catch ( URISyntaxException e){
-                    ctx.sessionAttribute("flash", "Некорректный URL");
-                    ctx.redirect("/");
+
+                    URL url = uri.toURL();
+                    String normalized = url.getProtocol() + "://" + url.getHost();
+
+                    if(url.getPort() != -1){
+                        normalized += ":" + url.getPort();
+                    }
+
+                    Url parsedUrl = new Url(normalized, new Timestamp(System.currentTimeMillis()));
+
+                    List<Url> existing = urlRepository.findByName(normalized);
+                    if(!existing.isEmpty()){
+                        ctx.sessionAttribute("flash", "Страница уже существует");
+                        ctx.redirect("/urls/" + existing.get(0).getId());
+                    }else{
+                        urlRepository.save(parsedUrl);
+                        ctx.sessionAttribute("flash", "Страница успешно добавлена");
+                        Long id = parsedUrl.getId();
+
+                        if(id == null){
+                            id = urlRepository.findByName(normalized).get(0).getId();
+                        }
+                        ctx.redirect("/urls/" + id);
+                    }
+
+
+
+
+                }catch ( URISyntaxException | MalformedURLException | IllegalArgumentException e){
+                    Map<String, Object> model = new HashMap<>();
+                    model.put("title", "Анализатор страниц");
+                    model.put("flash", "Некорректный URL");
+                    ctx.status(422).render("index.jte", model);
                     return;
                 }
             });

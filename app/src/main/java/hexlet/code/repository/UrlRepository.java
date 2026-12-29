@@ -53,4 +53,38 @@ public class UrlRepository extends BaseRepository {
             throw new RuntimeException(e);
         }
     }
+    public List<Url> findByName(String name){
+        String sql = "SELECT * FROM urls WHERE name = ?";
+        List<Url> result = new ArrayList<>();
+        try(Connection conn = dataSource.getConnection();
+        PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, name);
+            ResultSet rs = ps.executeQuery();
+
+            while(rs.next()){
+                Url url = new Url(rs.getString("name"), rs.getTimestamp("created_at"));
+                url.setId(rs.getLong("id"));
+                result.add(url);
+            }
+        }catch (SQLException e){
+            throw  new RuntimeException(e);
+        }
+        return result;
+    }
+    public Url findById(Long id){
+        String sql = "SELECT * FROM urls WHERE id = ?";
+        try(Connection conn = dataSource.getConnection();
+        PreparedStatement ps = conn.prepareStatement(sql)){
+            ps.setLong(1, id);
+            ResultSet rs = ps.executeQuery();
+            if(rs.next()){
+                Url url = new Url(rs.getString("name"), rs.getTimestamp("created_at"));
+                url.setId(rs.getLong("id"));
+                return url;
+            }
+        }catch (SQLException e){
+            throw  new RuntimeException(e);
+        }
+        return null;
+    }
 }
